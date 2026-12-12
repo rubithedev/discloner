@@ -1,3 +1,8 @@
+mod config;
+use config::config::Options;
+
 fn main() {
-    println!("Hello, world!");
+    // Testdrive.
+    let options = Options::parse_args();
+    println!("Options {:#?}", options);
 }
