@@ -1,0 +1,75 @@
+pub mod config {
+
+    use clap::Parser;
+    use std::path::{Path, PathBuf};
+
+    #[derive(Parser, Debug)]
+    #[command(version, about, long_about = None)]
+    struct Args {
+        #[arg(name = "input-file", short, long, value_name = "INPUT FILE PATH")]
+        input_file: PathBuf,
+
+        #[arg(
+            name = "output-file",
+            short,
+            long,
+            value_name = "OUTPUT FILE PATH",
+            default_value = "./out.img"
+        )]
+        output_file: PathBuf,
+
+        #[arg(
+            name = "progress-file",
+            short,
+            long,
+            value_name = "PROGRESS FILE PATH",
+            default_value = "./progress.json"
+        )]
+        progress_file: PathBuf,
+
+        #[arg(
+            name = "block-size",
+            short,
+            long,
+            value_name = "SIZE",
+            default_value_t = 0
+        )]
+        block_size: u64,
+
+        #[arg(name = "count", short, long, value_name = "COUNT", default_value_t = 0)]
+        count: u64,
+
+        #[arg(name = "skip", short, long, value_name = "SKIP", default_value_t = 0)]
+        skip: u64,
+    }
+
+    #[derive(Debug, Clone)]
+    pub struct Options {
+        input_file_path: PathBuf,
+        output_file_path: PathBuf,
+        progress_file_path: PathBuf,
+
+        block_size_bytes: u64,
+        count: u64,
+        skip: u64, // Blocks to be skipped before start reading.
+    }
+
+    impl From<Args> for Options {
+        fn from(args: Args) -> Self {
+            Self {
+                input_file_path: args.input_file,
+                output_file_path: args.output_file,
+                progress_file_path: args.progress_file,
+                block_size_bytes: args.block_size,
+                count: args.count,
+                skip: args.skip,
+            }
+        }
+    }
+
+    impl Options {
+        pub fn parse_args() -> Self {
+            Args::parse().into()
+        }
+    }
+}
