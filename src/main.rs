@@ -1,8 +1,11 @@
-mod config;
+use cloner::cloner::Cloner;
 use config::config::Options;
+
+pub mod cloner;
+pub mod config;
 
 fn main() {
     // Testdrive.
     let options = Options::parse_args();
-    println!("Options {:#?}", options);
+    let cloner = Cloner::new(&options);
 }
