@@ -13,20 +13,18 @@ pub mod cloner {
 
     impl Cloner {
         pub fn new(options: &Options) -> Self {
-            unsafe {
-                println!("Allocating shit with {} bytes", options.block_size_bytes);
-                let layout = match Layout::array::<u8>(options.block_size_bytes) {
-                    Ok(layout) => layout,
-                    Err(error) => {
-                        panic!("Could not allocate the required memory block: {}", error);
-                    }
-                };
-
-                let ptr = alloc(layout);
-
-                Self {
-                    block_buffer_ptr: ptr,
+            println!("Allocating shit with {} bytes", options.block_size_bytes);
+            let layout = match Layout::array::<u8>(options.block_size_bytes) {
+                Ok(layout) => layout,
+                Err(error) => {
+                    panic!("Could not allocate the required memory block: {}", error);
                 }
+            };
+
+            let ptr = unsafe { alloc(layout) };
+
+            Self {
+                block_buffer_ptr: ptr,
             }
         }
     }
