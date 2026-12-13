@@ -2,20 +2,15 @@ pub mod cloner {
 
     use crate::config::config::Options;
 
-    use std::alloc::Layout;
-    use std::alloc::alloc;
-
+    use bytes::BytesMut;
     use tokio::fs::{File, OpenOptions};
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
     pub struct Cloner {
         // TODO: Create a channel handler to send the progress
         // to the TUI.
         // tx: tokio::async::...
-
-        // Gotta allocate my memory because I don't know if my
-        // block will be small enough to be stored in the stack.
-        block_buffer_ptr: *const u8,
-
+        buffer: BytesMut,
         input_file: File,
         output_file: File,
         progress_file: File,
@@ -38,11 +33,11 @@ pub mod cloner {
 
             let output_file = OpenOptions::new()
                 .write(true)
-                .append(true)
+                .append(false) // TODO: Make it configurable.
                 .create(true)
                 .open(options.output_file_path.clone())
                 .await
-                .unwrap();
+                .expect("Clould not load or create the OUTPUT_FILE");
 
             let progress_file = OpenOptions::new()
                 .read(true)
@@ -50,19 +45,12 @@ pub mod cloner {
                 .create(true)
                 .open(options.progress_file_path.clone())
                 .await
-                .unwrap();
+                .expect("Could not load or create the PROGRESS_FILE");
 
-            let layout = match Layout::array::<u8>(options.block_size_bytes.clone()) {
-                Ok(layout) => layout,
-                Err(error) => {
-                    panic!("Could not allocate the required memory block: {}", error);
-                }
-            };
-
-            let ptr = unsafe { alloc(layout) };
+            let buffer = BytesMut::with_capacity(options.block_size_bytes.clone());
 
             Self {
-                block_buffer_ptr: ptr,
+                buffer: buffer,
                 input_file: input_file,
                 output_file: output_file,
                 progress_file: progress_file,
@@ -70,6 +58,33 @@ pub mod cloner {
                 blocks_to_copy: options.count,
                 skip: options.skip,
                 copied_blocks_count: 0,
+            }
+        }
+
+        pub async fn clone(&mut self) {
+            assert!(
+                self.buffer.capacity() >= self.block_size_bytes,
+                "Allocated buffer is smaller than required bytes"
+            );
+
+            loop {
+                let read_size = self
+                    .input_file
+                    .read_buf(&mut self.buffer)
+                    .await
+                    .expect("Could not read the file block");
+
+                if read_size == 0 {
+                    break;
+                }
+
+                let _write_size = self
+                    .output_file
+                    .write(&self.buffer)
+                    .await
+                    .expect("Write the bytes"); // I think I should handle this error.
+
+                self.buffer.clear();
             }
         }
     }
