@@ -4,8 +4,8 @@ use config::config::Options;
 pub mod cloner;
 pub mod config;
 
-fn main() {
-    // Testdrive.
+#[tokio::main]
+async fn main() {
     let options = Options::parse_args();
-    let cloner = Cloner::new(&options);
+    let _cloner = Cloner::new(&options).await;
 }
