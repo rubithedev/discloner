@@ -5,4 +5,5 @@ edition = "2024"
 
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"] }
-tokio = { version = "1.54.2", features = ["fs", "sync", "macros", "rt", "rt-multi-thread"] }
+tokio = { version = "1.54.2", features = ["fs", "sync", "macros", "rt", "rt-multi-thread", "io-util"] }
+bytes = "1.12.2"
