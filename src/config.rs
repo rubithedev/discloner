@@ -1,7 +1,7 @@
 pub mod config {
 
     use clap::Parser;
-    use std::path::{Path, PathBuf};
+    use std::path::PathBuf;
 
     #[derive(Parser, Debug)]
     #[command(version, about, long_about = None)]
@@ -32,26 +32,37 @@ pub mod config {
             short,
             long,
             value_name = "SIZE",
-            default_value_t = 0
+            default_value_t = 4096
         )]
-        block_size: u64,
+        block_size: usize,
 
         #[arg(name = "count", short, long, value_name = "COUNT", default_value_t = 0)]
         count: u64,
 
         #[arg(name = "skip", short, long, value_name = "SKIP", default_value_t = 0)]
         skip: u64,
+
+        #[arg(
+            name = "append",
+            short,
+            long,
+            default_value_t = false,
+            help = "Append the read bytes from [INPUT FILE] into the end of [OUTPUT FILE]."
+        )]
+        append: bool,
     }
 
     #[derive(Debug, Clone)]
     pub struct Options {
-        input_file_path: PathBuf,
-        output_file_path: PathBuf,
-        progress_file_path: PathBuf,
+        pub input_file_path: PathBuf,
+        pub output_file_path: PathBuf,
+        pub progress_file_path: PathBuf,
 
-        block_size_bytes: u64,
-        count: u64,
-        skip: u64, // Blocks to be skipped before start reading.
+        pub block_size_bytes: usize,
+        pub count: u64,
+        pub skip: u64, // Blocks to be skipped before start reading.
+
+        pub append: bool,
     }
 
     impl From<Args> for Options {
@@ -63,6 +74,7 @@ pub mod config {
                 block_size_bytes: args.block_size,
                 count: args.count,
                 skip: args.skip,
+                append: args.append,
             }
         }
     }
