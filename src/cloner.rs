@@ -33,7 +33,7 @@ pub mod cloner {
 
             let output_file = OpenOptions::new()
                 .write(true)
-                .append(false) // TODO: Make it configurable.
+                .append(options.append)
                 .create(true)
                 .open(options.output_file_path.clone())
                 .await

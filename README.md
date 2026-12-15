@@ -28,13 +28,23 @@ cargo run -- -i input.img -o out.img
 ## Usage
 ```
   -i, --input-file <INPUT FILE PATH>
-  -o, --output-file <OUTPUT FILE PATH>      [default: ./out.img]
-  -p, --progress-file <PROGRESS FILE PATH>  [default: ./progress.json]
-  -b, --block-size <SIZE>                   [default: 0]
-  -c, --count <COUNT>                       [default: 0]
-  -s, --skip <SKIP>                         [default: 0]
-  -h, --help                                Print help
-  -V, --version                             Print version
+
+  -o, --output-file <OUTPUT FILE PATH>
+          [default: ./out.img]
+  -p, --progress-file <PROGRESS FILE PATH>
+          [default: ./progress.json]
+  -b, --block-size <SIZE>
+          [default: 4096]
+  -c, --count <COUNT>
+          [default: 0]
+  -s, --skip <SKIP>
+          [default: 0]
+  -a, --append
+          Append the read bytes from [INPUT FILE] into the end of [OUTPUT FILE].
+  -h, --help
+          Print help
+  -V, --version
+          Print versio
 ```
 
 ## Benchmark

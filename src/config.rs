@@ -41,6 +41,15 @@ pub mod config {
 
         #[arg(name = "skip", short, long, value_name = "SKIP", default_value_t = 0)]
         skip: u64,
+
+        #[arg(
+            name = "append",
+            short,
+            long,
+            default_value_t = false,
+            help = "Append the read bytes from [INPUT FILE] into the end of [OUTPUT FILE]."
+        )]
+        append: bool,
     }
 
     #[derive(Debug, Clone)]
@@ -52,6 +61,8 @@ pub mod config {
         pub block_size_bytes: usize,
         pub count: u64,
         pub skip: u64, // Blocks to be skipped before start reading.
+
+        pub append: bool,
     }
 
     impl From<Args> for Options {
@@ -63,6 +74,7 @@ pub mod config {
                 block_size_bytes: args.block_size,
                 count: args.count,
                 skip: args.skip,
+                append: args.append,
             }
         }
     }
