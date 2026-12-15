@@ -61,30 +61,52 @@ pub mod cloner {
             }
         }
 
+        async fn clone_next_block(&mut self) -> usize {
+            let read_size = self
+                .input_file
+                .read_buf(&mut self.buffer)
+                .await
+                .expect("Couldn't read the next block.");
+
+            if read_size == 0 {
+                return 0;
+            }
+
+            let write_size = self
+                .output_file
+                .write(&self.buffer)
+                .await
+                .expect("Couldn't write the next block");
+
+            if read_size != write_size {
+                panic!(
+                    "Read and writen size missmatch. read: {}, writen: {}",
+                    read_size, write_size
+                );
+            }
+
+            self.buffer.clear();
+
+            read_size
+        }
+
         pub async fn clone(&mut self) {
             assert!(
                 self.buffer.capacity() >= self.block_size_bytes,
                 "Allocated buffer is smaller than required bytes"
             );
 
-            loop {
-                let read_size = self
-                    .input_file
-                    .read_buf(&mut self.buffer)
-                    .await
-                    .expect("Could not read the file block");
-
-                if read_size == 0 {
-                    break;
+            if self.blocks_to_copy > 0 {
+                while self.copied_blocks_count <= self.blocks_to_copy {
+                    self.clone_next_block().await;
+                    self.copied_blocks_count += 1;
                 }
-
-                let _write_size = self
-                    .output_file
-                    .write(&self.buffer)
-                    .await
-                    .expect("Write the bytes"); // I think I should handle this error.
-
-                self.buffer.clear();
+            } else {
+                loop {
+                    if self.clone_next_block().await == 0 {
+                        break;
+                    }
+                }
             }
         }
     }
