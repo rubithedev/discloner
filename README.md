@@ -44,14 +44,14 @@ Here I clone a file with `1gb` of random bytes with both: `dd` and `discloner`.
 
 `dd` sample (sorry, my systems screen language is pt_BR)
 ```
-$ time dd if=./input.img of=./output.ts
+$ time dd if=./input.img of=./out.img
 
 Output:
 
 2097152+0 registro de entrada
 2097152+0 registros de saída
 1073741824 bytes (1,1 GB, 1,0 GiB) copiados, 6,60744 s, 163 MB/s
-dd if=./input.img of=./output.ts  0,28s user 6,27s system 99% cpu 6,609 total
+dd if=./input.img of=./out.img  0,28s user 6,27s system 99% cpu 6,609 total
 ```
 
 `discloner` sample
