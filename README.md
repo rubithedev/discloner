@@ -27,6 +27,9 @@ cargo run -- -i input.img -o out.img
 
 ## Usage
 ```
+Usage: discloner [OPTIONS] --input-file <INPUT FILE PATH>
+
+Options:
   -i, --input-file <INPUT FILE PATH>
 
   -o, --output-file <OUTPUT FILE PATH>
@@ -34,7 +37,12 @@ cargo run -- -i input.img -o out.img
   -p, --progress-file <PROGRESS FILE PATH>
           [default: ./progress.json]
   -b, --block-size <SIZE>
-          [default: 4096]
+          The amount of bits (N) that discloner will copy at a time.
+          The suffix tells the program how much memory it needs to allocate
+          and may have the following values:
+          K = (N * 1024), KB = K, KiB = K,
+          M = (N * 1024 * 1024), MB = M, MiB = M,
+          G = (N * 1024 * 1024 * 1024), GB = G, GiB = G. [default: 4096]
   -c, --count <COUNT>
           [default: 0]
   -s, --skip <SKIP>
@@ -44,7 +52,7 @@ cargo run -- -i input.img -o out.img
   -h, --help
           Print help
   -V, --version
-          Print versio
+          Print version
 ```
 
 ## Benchmark
