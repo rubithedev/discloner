@@ -6,7 +6,13 @@ pub mod config {
     #[derive(Parser, Debug)]
     #[command(version, about, long_about = None)]
     struct Args {
-        #[arg(name = "input-file", short, long, value_name = "INPUT FILE PATH")]
+        #[arg(
+            name = "input-file",
+            short,
+            long,
+            value_name = "INPUT FILE PATH",
+            help = "The input file path."
+        )]
         input_file: PathBuf,
 
         #[arg(
@@ -14,7 +20,8 @@ pub mod config {
             short,
             long,
             value_name = "OUTPUT FILE PATH",
-            default_value = "./out.img"
+            default_value = "./out.img",
+            help = "The output file path."
         )]
         output_file: PathBuf,
 
@@ -23,7 +30,8 @@ pub mod config {
             short,
             long,
             value_name = "PROGRESS FILE PATH",
-            default_value = "./progress.json"
+            default_value = "./progress.json",
+            help = "The path of the file that discloner should use to store the cloning progress."
         )]
         progress_file: PathBuf,
 
@@ -42,10 +50,24 @@ pub mod config {
         )]
         block_size: String,
 
-        #[arg(name = "count", short, long, value_name = "COUNT", default_value_t = 0)]
+        #[arg(
+            name = "count",
+            short,
+            long,
+            value_name = "COUNT",
+            default_value_t = 0,
+            help = "The amount of blocks to be cloned."
+        )]
         count: u64,
 
-        #[arg(name = "skip", short, long, value_name = "SKIP", default_value_t = 0)]
+        #[arg(
+            name = "skip",
+            short,
+            long,
+            value_name = "SKIP",
+            default_value_t = 0,
+            help = "The amount of blocks to skip before start cloning."
+        )]
         skip: u64,
 
         #[arg(
