@@ -4,7 +4,7 @@ pub mod cloner {
 
     use bytes::BytesMut;
     use tokio::fs::{File, OpenOptions};
-    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::io::{AsyncReadExt, AsyncSeekExt, AsyncWriteExt, SeekFrom};
 
     pub struct Cloner {
         // TODO: Create a channel handler to send the progress
@@ -24,12 +24,26 @@ pub mod cloner {
 
     impl Cloner {
         pub async fn new(options: &Options) -> Self {
-            let input_file = match File::open(options.input_file_path.clone()).await {
+            let mut input_file = match File::open(options.input_file_path.clone()).await {
                 Ok(file) => file,
                 Err(error) => {
                     panic!("Could not open input file: {}", error);
                 }
             };
+
+            if options.skip > 0 {
+                let skip = options.skip * options.block_size_bytes as u64;
+                let input_file_size = stream_size(&mut input_file).await;
+
+                if skip >= input_file_size {
+                    panic!("Skip bigger than the file.");
+                }
+
+                input_file
+                    .seek(SeekFrom::Start(skip))
+                    .await
+                    .expect("Could not seek the skip from the input file");
+            }
 
             let output_file = OpenOptions::new()
                 .write(true)
@@ -109,5 +123,14 @@ pub mod cloner {
                 }
             }
         }
+    }
+
+    // Utils.
+    async fn stream_size(stream: &mut File) -> u64 {
+        stream.seek(SeekFrom::End(0)).await.unwrap();
+        let size = stream.stream_position().await.unwrap();
+        stream.rewind().await.unwrap();
+
+        size
     }
 }
