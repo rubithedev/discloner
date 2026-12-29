@@ -13,7 +13,7 @@ pub mod config {
             value_name = "INPUT FILE PATH",
             help = "The input file path."
         )]
-        input_file: PathBuf,
+        input_file: Option<PathBuf>,
 
         #[arg(
             name = "output-file",
@@ -78,11 +78,20 @@ pub mod config {
             help = "Append the read bytes from [INPUT FILE] into the end of [OUTPUT FILE]."
         )]
         append: bool,
+
+        #[arg(
+            name = "resume",
+            short,
+            long,
+            default_value_t = false,
+            help = "Resume clonning using the [PROGRESS FILE]."
+        )]
+        resume: bool,
     }
 
     #[derive(Debug, Clone)]
     pub struct Options {
-        pub input_file_path: PathBuf,
+        pub input_file_path: Option<PathBuf>,
         pub output_file_path: PathBuf,
         pub progress_file_path: PathBuf,
 
@@ -91,6 +100,7 @@ pub mod config {
         pub skip: u64, // Blocks to be skipped before start reading.
 
         pub append: bool,
+        pub resume: bool,
     }
 
     impl From<Args> for Options {
@@ -103,6 +113,7 @@ pub mod config {
                 count: args.count,
                 skip: args.skip,
                 append: args.append,
+                resume: args.resume,
             }
         }
     }

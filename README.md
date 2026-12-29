@@ -31,11 +31,11 @@ Usage: discloner [OPTIONS] --input-file <INPUT FILE PATH>
 
 Options:
   -i, --input-file <INPUT FILE PATH>
-
+          The input file path.
   -o, --output-file <OUTPUT FILE PATH>
-          [default: ./out.img]
+          The output file path. [default: ./out.img]
   -p, --progress-file <PROGRESS FILE PATH>
-          [default: ./progress.json]
+          The path of the file that discloner should use to store the cloning progress. [default: ./progress.json]
   -b, --block-size <SIZE>
           The amount of bits (N) that discloner will copy at a time.
           The suffix tells the program how much memory it needs to allocate
@@ -44,9 +44,9 @@ Options:
           M = (N * 1024 * 1024), MB = M, MiB = M,
           G = (N * 1024 * 1024 * 1024), GB = G, GiB = G. [default: 4096]
   -c, --count <COUNT>
-          [default: 0]
+          The amount of blocks to be cloned. [default: 0]
   -s, --skip <SKIP>
-          [default: 0]
+          The amount of blocks to skip before start cloning. [default: 0]
   -a, --append
           Append the read bytes from [INPUT FILE] into the end of [OUTPUT FILE].
   -h, --help
